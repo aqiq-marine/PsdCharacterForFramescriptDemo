@@ -44,8 +44,13 @@ export const PsdCharacter: React.FC<PsdCharacterProps> = (props) => {
 
   let cur_block = ast.blocks.find((node) => node.id == props.block_id)
   if (!cur_block) return null;
-  const clips = BlockToClips(props.className, cur_block, psd, {}, props.utilPsdOptionDict)
-  return <> {clips} </>
+  let clips = BlockToClips(props.className, cur_block, psd, {}, props.utilPsdOptionDict)
+  if (clips.length > 1) {
+      clips = clips.map(c => <Clip> {c} </Clip>)
+      return <ClipSequence> {clips} </ClipSequence>
+  } else {
+      return <> {clips} </>
+  }
 }
 
 const BlockToClips = (
@@ -224,45 +229,56 @@ export const AnimationRuntime: React.FC<AnimationRuntimeProps> = (props) => {
 
     const variables = {...props.variables, ...props.initializingVariables}
 
-    return (
-        <>
-            {props.ast.body.map((node) => {
-                switch (node.type) {
-                  case "DeclareVariable":
-                    return DeclareVariableToElement(
-                      props.canvasClassName,
-                      node,
-                      variables,
-                      {},
-                      props.psd,
-                      props.initPsdOption,
-                      props.utilPsdOptionDict
-                    )
-                  case "Motion":
-                    return MotionToElement(
-                      props.canvasClassName,
-                      node,
-                      variables,
-                      props.psd,
-                      props.initPsdOption,
-                      props.utilPsdOptionDict
-                    )
-                  case "Voice":
-                    return VoiceToElement(
-                      props.canvasClassName,
-                      node,
-                      variables,
-                      props.psd,
-                      props.initPsdOption,
-                      props.utilPsdOptionDict
-                    )
-                  default:
-                    throw new Error(`Unknown AST node type: ${(node as any).type}`)
-                }
+    const body = props.ast.body.map((node) => {
+            switch (node.type) {
+              case "DeclareVariable":
+                return DeclareVariableToElement(
+                  props.canvasClassName,
+                  node,
+                  variables,
+                  {},
+                  props.psd,
+                  props.initPsdOption,
+                  props.utilPsdOptionDict
+                )
+              case "Parallel":
+                return ParallelToElement(
+                  props.canvasClassName,
+                  node,
+                  variables,
+                  props.psd,
+                  props.initPsdOption,
+                  props.utilPsdOptionDict
+                )
+              case "Motion":
+                return MotionToElement(
+                  props.canvasClassName,
+                  node,
+                  variables,
+                  props.psd,
+                  props.initPsdOption,
+                  props.utilPsdOptionDict
+                )
+              case "Voice":
+                return VoiceToElement(
+                  props.canvasClassName,
+                  node,
+                  variables,
+                  props.psd,
+                  props.initPsdOption,
+                  props.utilPsdOptionDict
+                )
+              default:
+                throw new Error(`Unknown AST node type: ${(node as any).type}`)
+            }
 
-            })}
-        </>
-    )
+        })
+
+    if (body.length > 1) {
+        return <ClipSequence> {body.map(c => <Clip> {c} </Clip>)} </ClipSequence>
+    } else {
+        return <> {body} </>
+    }
 }
 
 const ParallelToElement = (

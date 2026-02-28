@@ -136,7 +136,22 @@ const LipSync = ({src}) => (
 const MyClock = () => (
     <Motion motion={(variables, frames, _i, _u) => {
         // let theta = variables["theta"].get(frames[0])
-        let theta = framesToSeconds(frames[1]) * 2 * Math.PI
+        const theta = framesToSeconds(frames[1]) * 2 * Math.PI
+        const a = Math.floor(theta / (2 * Math.PI) * 12) % 12 + 1
+        if (a == 1) {
+            return {}
+        } else {
+            return {
+                "小物/時計/長針/1": false,
+                ["小物/時計/長針/" + String(a)]: true,
+            }
+        }
+    }}/>
+)
+
+const ManualClock = () => (
+    <Motion motion={(variables, frames, _i, _u) => {
+        let theta = variables["theta"].get(frames[0])
         const a = Math.floor(theta / (2 * Math.PI) * 12) % 12 + 1
         if (a == 1) {
             return {}
@@ -181,16 +196,21 @@ const haruka = (block_id: string) => {
                 </Parallel>
             </Block>
             <Block>
-                <DeclareVariable variableName="theta" initValue={0}>
+                <Voice src={voiceA1}>
+                    <MyClock/>
+                    <Blink blinker={blinker2}/>
+                    <LipSync src={lipsyncA1}/>
+                </Voice>
+                <DeclareVariable variableName="theta" initValue={2*Math.PI}>
                   <Animation f={async (ctx, variable) => {
-                      await ctx.move(variable["theta"]).to(2 * Math.PI, seconds(1.25), BEZIER_SMOOTH)
+                      await ctx.move(variable["theta"]).to(0, seconds(1.25), BEZIER_SMOOTH)
 
                   }}>
-                      <Voice src={voiceA1}>
-                          <MyClock/>
-                          <Blink blinker={blinker2}/>
-                          <LipSync src={lipsyncA1}/>
-                      </Voice>
+                      <Parallel>
+                        <ManualClock/>
+                        <Blink blinker={blinker2}/>
+                        <LipSync src={lipsyncA1}/>
+                      </Parallel>
                   </Animation>
                 </DeclareVariable>
             </Block>

@@ -207,6 +207,10 @@ function parseAnimationBody(children: ReactNode): AnimationAST[] {
         result.push(parseDeclareVariable(child))
         break
 
+      case "Parallel":
+        result.push(parseParallel(child))
+        break
+
       case "Motion":
         result.push(parseMotion(child))
         break
@@ -216,6 +220,26 @@ function parseAnimationBody(children: ReactNode): AnimationAST[] {
         break
 
       default:
+        if (typeof child.type === "function" && type == null) {
+          const expanded = child.type(child.props)
+
+          if (!isElement(expanded)) {
+            throw new Error(
+              "Parallel children must return a <Motion> element"
+            )
+          }
+
+          const expandedType = getDslType(expanded)
+          if (expandedType !== "Motion") {
+            throw new Error(
+              `Macro must return <Motion>, got <${expandedType ?? "unknown"}>`
+            )
+          }
+
+          result.push(parseMotion(expanded))
+          break
+        }
+
         throw new Error(`Invalid node inside Animation: ${type}`)
     }
   })

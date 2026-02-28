@@ -16,6 +16,7 @@ export type DeclareVariableAST =
 
 export type AnimationAST =
   | DeclareVariableNode
+  | ParallelNode
   | MotionNode
   | VoiceNode
 
