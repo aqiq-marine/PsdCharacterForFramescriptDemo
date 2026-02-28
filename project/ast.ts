@@ -5,13 +5,17 @@ export type AST =
 
 export type BlockAST =
   | BlockNode
-  | AnimationNode
+  | DeclareVariableNode
   | ParallelNode
   | MotionNode
   | VoiceNode
 
-export type AnimationAST =
+export type DeclareVariableAST =
+  | DeclareVariableNode
   | AnimationNode
+
+export type AnimationAST =
+  | DeclareVariableNode
   | MotionNode
   | VoiceNode
 
@@ -39,11 +43,16 @@ export interface VoiceNode {
   children: MotionNode[]
 }
 
-export interface AnimationNode {
-  type: "Animation"
+export interface DeclareVariableNode {
+  type: "DeclareVariable"
   variableName: string
   initValue: any
-  f: (ctx: any, variable: Variable<any>) => Promise<void>
+  body: DeclareVariableAST[]
+}
+
+export interface AnimationNode {
+  type: "Animation"
+  f: (ctx: any, variable: Record<string, Variable<any>>) => Promise<void>
   body: AnimationAST[]
 }
 

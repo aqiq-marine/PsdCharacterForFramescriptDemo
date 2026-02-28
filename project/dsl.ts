@@ -12,11 +12,16 @@ export const Voice = defineDSL<{
   children?: React.ReactNode
 }>("Voice")
 
-export const Animation = defineDSL<{
+export const DeclareVariable = defineDSL<{
   variableName: string
   initValue: any
-  f: (ctx: any, variable: Variable<any>) => Promise<void>
-  children?: React.ReactNode
+  children: React.ReactNode
+}>("DeclareVariable")
+
+
+export const Animation = defineDSL<{
+  f: (ctx: any, variable: Record<string, Variable<any>>) => Promise<void>
+  children: React.ReactNode
 }>("Animation")
 
 export const Parallel = defineDSL<{

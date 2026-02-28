@@ -4,10 +4,12 @@ import type {
   CharacterNode,
   BlockNode,
   BlockAST,
+  DeclareVariableAST,
   AnimationAST,
   ParallelAST,
   MotionNode,
   VoiceNode,
+  DeclareVariableNode,
   AnimationNode,
   ParallelNode,
 } from "./ast"
@@ -94,8 +96,8 @@ function parseBlockBody(
           result.push(parseBlock(child, id))
           break
 
-        case "Animation":
-          result.push(parseAnimation(child))
+        case "DeclareVariable":
+          result.push(parseDeclareVariable(child))
           break
 
         case "Parallel":
@@ -143,17 +145,50 @@ function parseBlockBody(
   return result
 }
 
+function parseDeclareVariable(el: AnyElement): DeclareVariableNode {
+  const { variableName, initValue, children } = el.props
+
+  return {
+    type: "DeclareVariable",
+    variableName: variableName ?? "",
+    initValue: initValue,
+    body: parseDeclareVariableBody(children),
+  }
+}
+
+function parseDeclareVariableBody(children: ReactNode): DeclareVariableAST[] {
+  const result: DeclareVariableAST[] = []
+
+  forEachChild(children, (child) => {
+    if (!isElement(child)) return
+
+    const type = getDslType(child)
+
+    switch (type) {
+      case "DeclareVariable":
+        result.push(parseDeclareVariable(child))
+        break
+      case "Animation":
+        result.push(parseAnimation(child))
+        break
+
+      default:
+        throw new Error(`Invalid node inside DeclareVariable: ${type}`)
+    }
+  })
+
+  return result
+}
+
 /* =========================
    Animation
 ========================= */
 
 function parseAnimation(el: AnyElement): AnimationNode {
-  const { variableName, initValue, f, children } = el.props
+  const { f, children } = el.props
 
   return {
     type: "Animation",
-    variableName: variableName ?? "",
-    initValue: initValue,
     f,
     body: parseAnimationBody(children),
   }
@@ -168,8 +203,8 @@ function parseAnimationBody(children: ReactNode): AnimationAST[] {
     const type = getDslType(child)
 
     switch (type) {
-      case "Animation":
-        result.push(parseAnimation(child))
+      case "DeclareVariable":
+        result.push(parseDeclareVariable(child))
         break
 
       case "Motion":

@@ -22,7 +22,7 @@ import lipsyncB1 from '/assets/ayumi1.json'
 import lipsyncB2 from '/assets/ayumi2.json'
 
 import { PsdCharacter } from './PsdCharacter'
-import { Block, Animation, Parallel, Motion, Voice } from './dsl'
+import { Block, Animation, Parallel, Motion, Voice, DeclareVariable } from './dsl'
 
 const voiceA1 = 'assets/haruka1.wav'
 const voiceA2 = 'assets/haruka2.wav'
@@ -181,16 +181,18 @@ const haruka = (block_id: string) => {
                 </Parallel>
             </Block>
             <Block>
-                <Animation variableName={"theta"} initValue={0} f={async (ctx, variable) => {
-                    await ctx.move(variable).to(2 * Math.PI, seconds(1.25), BEZIER_SMOOTH)
+                <DeclareVariable variableName="theta" initValue={0}>
+                  <Animation f={async (ctx, variable) => {
+                      await ctx.move(variable["theta"]).to(2 * Math.PI, seconds(1.25), BEZIER_SMOOTH)
 
-                }}>
-                    <Voice src={voiceA1}>
-                        <MyClock/>
-                        <Blink blinker={blinker2}/>
-                        <LipSync src={lipsyncA1}/>
-                    </Voice>
-                </Animation>
+                  }}>
+                      <Voice src={voiceA1}>
+                          <MyClock/>
+                          <Blink blinker={blinker2}/>
+                          <LipSync src={lipsyncA1}/>
+                      </Voice>
+                  </Animation>
+                </DeclareVariable>
             </Block>
             <Block>
                 <Voice src={voiceA2}>

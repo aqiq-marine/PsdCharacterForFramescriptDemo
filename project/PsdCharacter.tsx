@@ -12,7 +12,7 @@ import { readPsd, type Psd } from 'ag-psd'
 import { getSchema, renderPsd } from 'ag-psd-psdtool'
 
 import { parseCharacter } from "./parse"
-import type { AnimationNode, BlockNode, CharacterNode, MotionNode, VoiceNode } from "./ast"
+import type { AnimationNode, BlockNode, CharacterNode, DeclareVariableNode, MotionNode, ParallelNode, VoiceNode } from "./ast"
 import { Sound } from "../src/lib/sound/sound"
 
 
@@ -67,10 +67,11 @@ const BlockToClips = (
               utilPsdOptionDict
             )
 
-          case "Animation":
-            return [AnimationToElement(
+          case "DeclareVariable":
+            return [DeclareVariableToElement(
               canvasClassName,
               node,
+              {},
               {},
               psd,
               initPsdOption,
@@ -114,10 +115,81 @@ const BlockToClips = (
   )
 }
 
+const DeclareVariableToElement = (
+  canvasClassName: string,
+  ast: DeclareVariableNode,
+  variables: Record<string, Variable<any>>,
+  initializingVariables: Record<string, Variable<any>>,
+  psd: Psd,
+  initPsdOption: Record<string, any>,
+  utilPsdOptionDict: Record<string, string>
+) => {
+    return <DeclareVariableRuntime
+        canvasClassName={canvasClassName}
+        ast={ast}
+        variables={variables}
+        initializingVariables={initializingVariables}
+        psd={psd}
+        initPsdOption={initPsdOption}
+        utilPsdOptionDict={utilPsdOptionDict}
+    />
+}
+
+type DeclareVariableRuntimeProps = {
+  canvasClassName: string
+  ast: DeclareVariableNode
+  variables: Record<string, Variable<any>>
+  initializingVariables: Record<string, Variable<any>>
+  psd: Psd
+  initPsdOption: Record<string, any>
+  utilPsdOptionDict: Record<string, string>
+}
+
+export const DeclareVariableRuntime: React.FC<DeclareVariableRuntimeProps> = (props) => {
+
+    const variable = useVariable(props.ast.initValue)
+
+    const newInitializingVariables = {...props.initializingVariables, [props.ast.variableName]: variable}
+
+
+    return (
+        <>
+            {props.ast.body.map((node) => {
+                switch (node.type) {
+                  case "DeclareVariable":
+                    return DeclareVariableToElement(
+                      props.canvasClassName,
+                      node,
+                      props.variables,
+                      newInitializingVariables,
+                      props.psd,
+                      props.initPsdOption,
+                      props.utilPsdOptionDict
+                    )
+                  case "Animation":
+                    return AnimationToElement(
+                      props.canvasClassName,
+                      node,
+                      props.variables,
+                      newInitializingVariables,
+                      props.psd,
+                      props.initPsdOption,
+                      props.utilPsdOptionDict
+                    )
+                  default:
+                    throw new Error(`Unknown AST node type: ${(node as any).type}`)
+                }
+
+            })}
+        </>
+    )
+}
+
 const AnimationToElement = (
   canvasClassName: string,
   ast: AnimationNode,
   variables: Record<string, Variable<any>>,
+  initializingVariables: Record<string, Variable<any>>,
   psd: Psd,
   initPsdOption: Record<string, any>,
   utilPsdOptionDict: Record<string, string>
@@ -125,6 +197,7 @@ const AnimationToElement = (
     return <AnimationRuntime
         canvasClassName={canvasClassName}
         ast={ast}
+        initializingVariables={initializingVariables}
         variables={variables}
         psd={psd}
         initPsdOption={initPsdOption}
@@ -136,6 +209,7 @@ type AnimationRuntimeProps = {
   canvasClassName: string
   ast: AnimationNode
   variables: Record<string, Variable<any>>
+  initializingVariables: Record<string, Variable<any>>
   psd: Psd
   initPsdOption: Record<string, any>
   utilPsdOptionDict: Record<string, string>
@@ -143,23 +217,23 @@ type AnimationRuntimeProps = {
 
 export const AnimationRuntime: React.FC<AnimationRuntimeProps> = (props) => {
 
-    const variable = useVariable(props.ast.initValue)
 
     useAnimation(async (ctx) => {
-        await props.ast.f(ctx, variable)
+        await props.ast.f(ctx, props.initializingVariables)
     }, [])
 
-    const variables = {...props.variables, [props.ast.variableName]: variable}
+    const variables = {...props.variables, ...props.initializingVariables}
 
     return (
         <>
             {props.ast.body.map((node) => {
                 switch (node.type) {
-                  case "Animation":
-                    return AnimationToElement(
+                  case "DeclareVariable":
+                    return DeclareVariableToElement(
                       props.canvasClassName,
                       node,
                       variables,
+                      {},
                       props.psd,
                       props.initPsdOption,
                       props.utilPsdOptionDict
@@ -193,7 +267,7 @@ export const AnimationRuntime: React.FC<AnimationRuntimeProps> = (props) => {
 
 const ParallelToElement = (
   canvasClassName: string,
-  ast: VoiceNode,
+  ast: ParallelNode,
   variables: Record<string, Variable<any>>,
   psd: Psd,
   initPsdOption: Record<string, any>,
