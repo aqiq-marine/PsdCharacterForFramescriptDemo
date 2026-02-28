@@ -1,0 +1,48 @@
+// DSL --------
+<Character psd={psd} prev-options={prevOptions} option-dict={psdUtilOptionDict}>
+    <Block name="first">
+        <Blink/>
+        <Voice src="001_hoge.wav">
+            <LipSync src="001_hoge.json"/>
+        </Voice>
+    </Block>
+    <Block>
+        <Voice src="002_huga.wav" volume="0">
+            <LipSync src="002_huga.json"/>
+        </Voice>
+        <Animation variables={[["theta", 0]]} f={async (ctx, variables) => {
+            await ctx.sleep(seconds(1))
+            await ctx.move(variables["theta"]).to(2 * Math.PI, seconds(1), BEZIER_EASE)
+            await ctx.sleep(seconds(1))
+            await ctx.move(variables["theta"]).to(0, seconds(1), BEZIER_EASE)
+        }}>
+            <EyeMotion gaze={(variables) => {x: Math.cos(variables["theta"]), y: Math.sin(variables["theta"])}}/>
+            <Motion motion={(variables, frames, optionDict) => {
+                const t = framesToSeconds(frames[frames.Length - 1])
+                const theta = 2 * 2 * Math.PI * t
+                if (Math.sin(theta) > 0) {
+
+                    return {[optionDict.arm]: 'up'}
+                } else {
+                    return {[optionDict.arm]: 'down'}
+                }
+            }}/>
+        </Animation>
+    </Block>
+</Character>
+
+// Element -----------------
+<Clip>
+    {
+        let options = Blink()
+        options += LipSync()
+        return (
+        )
+    }
+</Clip>
+
+// BNF
+<Character> ::= <Block>*
+<Block> ::= (<Animation> | <Motion> | <Voice>)*
+<Animation> ::= (<Motion> | <Voice> | <Animation>)*
+<Voice> ::= 

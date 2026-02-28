@@ -1,0 +1,22 @@
+{
+  "metadata": {
+    "duration": 2.71
+  },
+  "mouthCues": [
+    { "start": 0.00, "end": 0.12, "value": "X" },
+    { "start": 0.12, "end": 0.57, "value": "C" },
+    { "start": 0.57, "end": 0.64, "value": "C" },
+    { "start": 0.64, "end": 0.71, "value": "A" },
+    { "start": 0.71, "end": 0.79, "value": "A" },
+    { "start": 0.79, "end": 0.85, "value": "B" },
+    { "start": 0.85, "end": 0.98, "value": "C" },
+    { "start": 0.98, "end": 1.12, "value": "B" },
+    { "start": 1.12, "end": 1.33, "value": "C" },
+    { "start": 1.33, "end": 1.79, "value": "X" },
+    { "start": 1.79, "end": 1.91, "value": "E" },
+    { "start": 1.91, "end": 2.33, "value": "B" },
+    { "start": 2.33, "end": 2.40, "value": "H" },
+    { "start": 2.40, "end": 2.47, "value": "C" },
+    { "start": 2.47, "end": 2.71, "value": "X" }
+  ]
+}
